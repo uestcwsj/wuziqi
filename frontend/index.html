@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>五子棋</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="toolbar">
+        <h1>五子棋</h1>
+        <label>
+          难度
+          <select id="difficulty">
+            <option value="easy">简单</option>
+            <option value="medium" selected>中等</option>
+            <option value="hard">困难</option>
+          </select>
+        </label>
+        <button id="restart" type="button">重新开始</button>
+      </header>
+      <section id="status" class="status" aria-live="polite">准备开始</section>
+      <section id="board" class="board" aria-label="五子棋棋盘"></section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
