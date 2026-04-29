@@ -1,7 +1,7 @@
 [project]
 name = "wuziqi"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.8"
 dependencies = [
   "fastapi>=0.110",
   "uvicorn[standard]>=0.27",
@@ -19,3 +19,7 @@ test = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+  "e2e: browser-based end-to-end tests that require Playwright runtime"
+]
+addopts = "-m 'not e2e'"

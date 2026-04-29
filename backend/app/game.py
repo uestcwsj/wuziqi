@@ -1,5 +1,5 @@
 from copy import deepcopy
-from typing import List
+from typing import List, Tuple
 
 BOARD_SIZE = 15
 EMPTY = ""
@@ -41,9 +41,24 @@ def place_stone(board: Board, row: int, col: int, piece: str) -> Board:
     return updated
 
 
+def count_pieces(board: Board) -> Tuple[int, int]:
+    black_count = sum(1 for row in board for cell in row if cell == BLACK)
+    white_count = sum(1 for row in board for cell in row if cell == WHITE)
+    return black_count, white_count
+
+
+def validate_player_turn_state(board: Board) -> None:
+    validate_board(board)
+    if check_winner(board) is not None:
+        raise ValueError("game is already over")
+    black_count, white_count = count_pieces(board)
+    if not (black_count == white_count or black_count == white_count + 1):
+        raise ValueError("invalid piece counts")
+
+
 def is_draw(board: Board) -> bool:
     validate_board(board)
-    return all(cell != EMPTY for row in board for cell in row)
+    return check_winner(board) is None and all(cell != EMPTY for row in board for cell in row)
 
 
 DIRECTIONS = [(0, 1), (1, 0), (1, 1), (1, -1)]

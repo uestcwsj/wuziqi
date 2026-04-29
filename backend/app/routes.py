@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
 from backend.app.ai import choose_move
-from backend.app.game import BLACK, WHITE, check_winner, create_board, is_draw, place_stone
+from backend.app.game import BLACK, WHITE, check_winner, create_board, is_draw, place_stone, validate_player_turn_state
 from backend.app.models import (
     MoveModel,
     NewGameRequest,
@@ -27,6 +27,7 @@ def new_game(_: NewGameRequest) -> NewGameResponse:
 @router.post("/player-move", response_model=PlayerMoveResponse)
 def player_move(request: PlayerMoveRequest) -> PlayerMoveResponse:
     try:
+        validate_player_turn_state(request.board)
         board = place_stone(request.board, request.row, request.col, BLACK)
         winner = check_winner(board)
         if winner or is_draw(board):

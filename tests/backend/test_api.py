@@ -43,6 +43,8 @@ def test_player_winning_move_does_not_trigger_computer_move():
     board = create_board()
     for col in range(4):
         board = place_stone(board, 7, col, "black")
+    for col in range(4):
+        board = place_stone(board, 8, col, "white")
 
     response = client.post(
         "/api/player-move",
@@ -91,3 +93,57 @@ def test_api_response_shape_stable():
         "is_draw",
         "message",
     }
+
+
+def test_player_move_rejects_impossible_board_counts():
+    board = create_board()
+    board[0][0] = "white"
+    board[0][1] = "white"
+
+    response = client.post(
+        "/api/player-move",
+        json={"board": board, "row": 7, "col": 7, "difficulty": "medium"},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "invalid piece counts"
+
+
+def test_api_rejects_board_with_existing_winner():
+    board = create_board()
+    for col in range(5):
+        board = place_stone(board, 0, col, "black")
+    board = place_stone(board, 1, 0, "white")
+
+    response = client.post(
+        "/api/player-move",
+        json={"board": board, "row": 7, "col": 7, "difficulty": "medium"},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "game is already over"
+
+
+def test_player_move_accepts_valid_board():
+    board = create_board()
+    board = place_stone(board, 7, 7, "black")
+    board = place_stone(board, 7, 8, "white")
+
+    response = client.post(
+        "/api/player-move",
+        json={"board": board, "row": 8, "col": 8, "difficulty": "medium"},
+    )
+
+    assert response.status_code == 200
+
+
+def test_player_move_accepts_corner_move():
+    board = create_board()
+
+    response = client.post(
+        "/api/player-move",
+        json={"board": board, "row": 0, "col": 0, "difficulty": "easy"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["board"][0][0] == "black"

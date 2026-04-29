@@ -6,6 +6,7 @@ const restartEl = document.getElementById("restart");
 
 let board = [];
 let gameOver = false;
+let requestInProgress = false;
 
 function emptyBoard() {
   return Array.from({ length: BOARD_SIZE }, () => Array.from({ length: BOARD_SIZE }, () => ""));
@@ -29,6 +30,7 @@ function renderBoard() {
 
 async function startGame() {
   gameOver = false;
+  requestInProgress = true;
   statusEl.textContent = "黑棋先手";
   try {
     const response = await fetch("/api/new-game", {
@@ -49,13 +51,16 @@ async function startGame() {
     board = emptyBoard();
     statusEl.textContent = "无法连接后端";
     renderBoard();
+  } finally {
+    requestInProgress = false;
   }
 }
 
 async function onCellClick(event) {
-  if (gameOver) {
+  if (gameOver || requestInProgress) {
     return;
   }
+  requestInProgress = true;
   const row = Number(event.currentTarget.dataset.row);
   const col = Number(event.currentTarget.dataset.col);
   try {
@@ -83,6 +88,8 @@ async function onCellClick(event) {
     renderBoard();
   } catch (_err) {
     statusEl.textContent = "网络错误，请重试";
+  } finally {
+    requestInProgress = false;
   }
 }
 
